@@ -18,13 +18,13 @@
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
   .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100dvh; background: #0b1120; border-left: 1px solid #1e293b; border-right: 1px solid #1e293b; }
-  header { padding: 12px 14px; background: var(--card); border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  header h1 { margin: 0; font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
-  .header-right { display: flex; align-items: center; gap: 6px; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #334155; color: var(--accent); white-space: nowrap; }
-  .voice-btn { width: auto; padding: 4px 10px; font-size: 11px; border-radius: 999px; background: #0284c7; color: #fff; white-space: nowrap; }
-  .voice-btn.off { background: #475569; color: #cbd5e1; }
-  .screen { flex: 1; overflow-y: auto; padding: 16px; display: none; flex-direction: column; gap: 14px; }
+  header { padding: 10px 12px; background: var(--card); border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  header h1 { margin: 0; font-size: 14px; letter-spacing: 0.02em; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 5px; }
+  .badge { font-size: 10px; padding: 3px 7px; border-radius: 999px; background: #334155; color: var(--accent); white-space: nowrap; }
+  .mini-btn { width: auto; padding: 4px 8px; font-size: 10px; border-radius: 999px; background: #0284c7; color: #fff; white-space: nowrap; }
+  .mini-btn.off { background: #475569; color: #cbd5e1; }
+  .screen { flex: 1; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
   .screen.active { display: flex; }
   .panel { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 14px; }
   .panel h2 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
@@ -38,20 +38,24 @@
   .btn-mid { background: #d97706; color: #fff; }
   .btn-hard { background: #dc2626; color: #fff; }
   .row { display: flex; gap: 8px; }
-  .cti-box { background: #172554; border: 1px solid #1d4ed8; border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+  .cti-box { background: #172554; border: 1px solid #1d4ed8; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; }
   .gauge-wrap { background: var(--card); padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; }
-  .gauge-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+  .gauge-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 6px; flex-wrap: wrap; }
   .gauge-bar { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; }
   .gauge-fill { height: 100%; width: 60%; background: var(--warn); transition: width 0.3s, background 0.3s; }
   .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
-  .msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+  .msg { max-width: 86%; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
   .msg.cust { align-self: flex-start; background: #1e293b; border: 1px solid #334155; }
   .msg.op { align-self: flex-end; background: #0284c7; color: #fff; }
   .msg.sys { align-self: center; background: #1e1b4b; border: 1px solid #4338ca; font-size: 12px; max-width: 95%; }
+  .msg-meta { font-size: 10px; color: var(--accent); margin-bottom: 4px; font-weight: bold; }
   .replay-btn { width: auto; margin-top: 6px; padding: 4px 10px; font-size: 11px; border-radius: 6px; background: #334155; color: #38bdf8; display: inline-block; }
-  .input-bar { display: flex; gap: 8px; padding: 10px 12px; background: var(--card); border-top: 1px solid #334155; }
-  .input-bar textarea { height: 46px; resize: none; }
-  .input-bar button { width: 76px; padding: 0; }
+  .input-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; background: var(--card); border-top: 1px solid #334155; }
+  .input-bar textarea { height: 44px; resize: none; font-size: 13px; padding: 8px 10px; }
+  .mic-btn { width: 44px; height: 44px; padding: 0; border-radius: 10px; background: #334155; color: #fff; font-size: 18px; flex-shrink: 0; }
+  .mic-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+  .send-btn { width: 64px; height: 44px; padding: 0; flex-shrink: 0; }
   .report-box { white-space: pre-wrap; font-size: 13px; line-height: 1.65; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
   .note { font-size: 11px; color: var(--muted); }
 </style>
@@ -61,17 +65,17 @@
   <header>
     <h1>📞 コールオブクレーマー</h1>
     <div class="header-right">
-      <button class="voice-btn" id="voiceToggle" onclick="toggleVoice()">🔊 音声ON</button>
+      <button class="mini-btn" id="voiceToggle" onclick="toggleVoice()">🔊 音声</button>
+      <button class="mini-btn" id="sfxToggle" onclick="toggleSfx()">🔔 SE</button>
       <span class="badge" id="statusBadge">待機中</span>
     </div>
   </header>
 
-  <!-- タイトル・設定画面 -->
   <div class="screen active" id="homeScreen">
     <div class="panel">
       <h2>『コールオブクレーマー』へようこそ！</h2>
       <p>日々様々な事情を抱えてお電話してくるお客様に対し、オペレーターとしての腕前（寄り添い力・問題解決力・メンタルタフネス）が試されます。</p>
-      <p class="note">※フィクションの応対シミュレーションゲームです。マナーモードを解除するとお客様の音声が再生されます。</p>
+      <p class="note">※フィクションの応対シミュレーションゲームです。iPhoneはマナーモードを解除すると音声と効果音が再生されます。</p>
     </div>
 
     <div class="panel">
@@ -96,13 +100,13 @@
     <button class="btn-sub" onclick="shareUrl()">🔗 このゲームのURLを共有する</button>
   </div>
 
-  <!-- 通話画面 -->
   <div class="screen" id="callScreen">
     <div class="cti-box" id="ctiBox">CTI情報：取得中...</div>
     <div class="gauge-wrap">
       <div class="gauge-head">
-        <span id="emotionType">感情タイプ：判定中</span>
-        <strong id="gaugeText">感情ゲージ：3 / 5</strong>
+        <span id="customerProfile">話者：判定中</span>
+        <span id="emotionType">感情：判定中</span>
+        <strong id="gaugeText">ゲージ：3 / 5</strong>
       </div>
       <div class="gauge-bar"><div class="gauge-fill" id="gaugeFill"></div></div>
     </div>
@@ -110,11 +114,11 @@
   </div>
 
   <div class="input-bar" id="inputBar" style="display:none;">
-    <textarea id="replyInput" placeholder="オペレーターとして返答を入力..."></textarea>
-    <button class="btn-primary" id="sendBtn" onclick="sendReply()">送信</button>
+    <button class="mic-btn" id="micBtn" onclick="toggleSpeechInput()" title="音声入力">🎤</button>
+    <textarea id="replyInput" placeholder="話すか入力して返答..."></textarea>
+    <button class="btn-primary send-btn" id="sendBtn" onclick="sendReply()">送信</button>
   </div>
 
-  <!-- レポート画面 -->
   <div class="screen" id="reportScreen">
     <div class="panel">
       <h2>📊 通話終了レポート</h2>
@@ -136,7 +140,7 @@ const SYSTEM_PROMPT = `あなたは『コールオブクレーマー』のゲー
 
 【シナリオ生成】
 開始時、毎回新しいシナリオを作成し決定する：
-・お客様名前、年齢、性別、職業、性格、話し方、問い合わせ内容、感情タイプ（怒り型/不満型/困惑型/パニック型/悲しみ型）
+・お客様名前、年齢、性別（「男性」または「女性」を明確に設定）、職業、性格、話し方、問い合わせ内容、感情タイプ（怒り型/不満型/困惑型/パニック型/悲しみ型）
 
 【進行ルール】
 ・必ず一問一答。オペレーターの回答例や正解、次の行動の誘導は絶対に書かない。
@@ -148,7 +152,8 @@ const SYSTEM_PROMPT = `あなたは『コールオブクレーマー』のゲー
 
 【出力フォーマット（必ずJSONのみ出力）】
 {
-  "cti": "初級の場合は顧客名・年齢・契約状況などのCTI情報。中級・上級は「CTI情報なし（非通知・未登録）」",
+  "cti": "初級の場合は顧客名・年齢・性別・契約状況などのCTI情報。中級・上級は「CTI情報なし（非通知・未登録）」",
+  "gender": "男性 または 女性",
   "emotionType": "怒り型 / 不満型 / 困惑型 / パニック型 / 悲しみ型 のいずれか",
   "gauge": 3,
   "customerMessage": "お客様のセリフ（なりきって自然に話す）",
@@ -160,7 +165,13 @@ let apiKey = localStorage.getItem("coc_api_key") || "";
 let history = [];
 let busy = false;
 let voiceEnabled = true;
+let sfxEnabled = true;
+let currentGender = "女性";
 let currentEmotion = "";
+let prevGauge = 3;
+let audioCtx = null;
+let recognition = null;
+let isRecording = false;
 
 window.onload = () => {
   if (apiKey) {
@@ -172,7 +183,75 @@ window.onload = () => {
   }
 };
 
+function getAudioCtx() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playTone(freq, duration, delay = 0, type = "sine", gainVal = 0.08) {
+  if (!sfxEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const start = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(0.001, start);
+  gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(start);
+  osc.stop(start + duration + 0.02);
+}
+
+function playRingSound() {
+  if (!sfxEnabled) return;
+  playTone(680, 0.35, 0, "sine", 0.07);
+  playTone(760, 0.35, 0, "sine", 0.05);
+  playTone(680, 0.35, 0.5, "sine", 0.07);
+  playTone(760, 0.35, 0.5, "sine", 0.05);
+}
+
+function playConnectSound() {
+  playTone(880, 0.08, 0, "sine", 0.06);
+  playTone(1174, 0.12, 0.09, "sine", 0.06);
+}
+
+function playGaugeSound(newGauge, oldGauge) {
+  if (newGauge > oldGauge) {
+    playTone(220, 0.18, 0, "sawtooth", 0.06);
+    playTone(185, 0.22, 0.16, "sawtooth", 0.06);
+  } else if (newGauge < oldGauge) {
+    playTone(587, 0.12, 0, "triangle", 0.06);
+    playTone(784, 0.16, 0.12, "triangle", 0.06);
+  }
+}
+
+function playHangupSound() {
+  if (!sfxEnabled) return;
+  for (let i = 0; i < 3; i++) {
+    playTone(480, 0.25, i * 0.42, "sine", 0.07);
+  }
+}
+
+function toggleSfx() {
+  sfxEnabled = !sfxEnabled;
+  const btn = document.getElementById("sfxToggle");
+  btn.textContent = sfxEnabled ? "🔔 SE" : "🔕 SE";
+  btn.classList.toggle("off", !sfxEnabled);
+  if (sfxEnabled) playConnectSound();
+}
+
 function unlockAudio() {
+  getAudioCtx();
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance("");
   u.volume = 0;
@@ -182,46 +261,120 @@ function unlockAudio() {
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
   const btn = document.getElementById("voiceToggle");
+  btn.textContent = voiceEnabled ? "🔊 音声" : "🔇 音声";
+  btn.classList.toggle("off", !voiceEnabled);
   if (voiceEnabled) {
-    btn.textContent = "🔊 音声ON";
-    btn.classList.remove("off");
     unlockAudio();
-  } else {
-    btn.textContent = "🔇 音声OFF";
-    btn.classList.add("off");
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  } else if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
   }
 }
 
-function speakText(text, emotion) {
+function pickVoiceByGender(gender) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().includes("ja"));
+  if (!voices.length) return null;
+
+  const isMale = gender && (gender.includes("男") || gender.toLowerCase().includes("male"));
+  const maleKeywords = ["male", "man", "ichiro", "kenji", "naoki", "otoya", "keita", "takumi", "daichi", "男性"];
+  const femaleKeywords = ["female", "woman", "kyoko", "o-ren", "haruka", "ayumi", "say
+aka", "nanami", "aoi", "女性"];
+
+  if (isMale) {
+    const found = voices.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k)));
+    if (found) return { voice: found, pitchShift: 0.82 };
+    return { voice: voices[0], pitchShift: 0.76 };
+  } else {
+    const found = voices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+    if (found) return { voice: found, pitchShift: 1.08 };
+    return { voice: voices[0], pitchShift: 1.12 };
+  }
+}
+
+function speakText(text, emotion, gender) {
   if (!voiceEnabled || !text || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const clean = text.replace(/（.*?）|\(.*?\)/g, "").trim();
   const uttr = new SpeechSynthesisUtterance(clean || text);
   uttr.lang = "ja-JP";
 
-  const voices = window.speechSynthesis.getVoices();
-  const jaVoice = voices.find(v => v.lang.includes("ja") && (v.name.includes("Kyoko") || v.name.includes("O-Ren") || v.name.includes("Google"))) || voices.find(v => v.lang.includes("ja"));
-  if (jaVoice) uttr.voice = jaVoice;
+  const picked = pickVoiceByGender(gender || currentGender);
+  let rate = 1.02;
+  let pitch = picked ? picked.pitchShift : 1.0;
+  if (picked && picked.voice) uttr.voice = picked.voice;
 
   if (emotion && emotion.includes("怒り")) {
-    uttr.rate = 1.22;
-    uttr.pitch = 1.15;
+    rate = 1.24;
+    pitch *= 1.12;
   } else if (emotion && emotion.includes("パニック")) {
-    uttr.rate = 1.32;
-    uttr.pitch = 1.28;
+    rate = 1.35;
+    pitch *= 1.22;
   } else if (emotion && emotion.includes("悲しみ")) {
-    uttr.rate = 0.88;
-    uttr.pitch = 0.85;
+    rate = 0.86;
+    pitch *= 0.88;
   } else if (emotion && emotion.includes("不満")) {
-    uttr.rate = 1.08;
-    uttr.pitch = 0.95;
-  } else {
-    uttr.rate = 1.02;
-    uttr.pitch = 1.0;
+    rate = 1.1;
+    pitch *= 0.96;
+  } else if (emotion && emotion.includes("困惑")) {
+    rate = 0.96;
+    pitch *= 1.05;
   }
 
+  uttr.rate = Math.max(0.6, Math.min(1.6, rate));
+  uttr.pitch = Math.max(0.5, Math.min(1.8, pitch));
   window.speechSynthesis.speak(uttr);
+}
+
+function toggleSpeechInput() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    return alert("このブラウザは音声入力に対応していません。SafariまたはChromeでお試しください。");
+  }
+  const micBtn = document.getElementById("micBtn");
+  if (isRecording && recognition) {
+    recognition.stop();
+    return;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+  recognition = new SpeechRec();
+  recognition.lang = "ja-JP";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+
+  const baseText = document.getElementById("replyInput").value;
+  const separator = baseText && !baseText.endsWith(" ") && !baseText.endsWith("　") ? " " : "";
+
+  recognition.onstart = () => {
+    isRecording = true;
+    micBtn.classList.add("recording");
+    micBtn.textContent = "⏹";
+  };
+
+  recognition.onresult = (event) => {
+    let transcript = "";
+    for (let i = 0; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript;
+    }
+    document.getElementById("replyInput").value = baseText + separator + transcript;
+  };
+
+  recognition.onerror = (e) => {
+    isRecording = false;
+    micBtn.classList.remove("recording");
+    micBtn.textContent = "🎤";
+    if (e.error !== "no-speech" && e.error !== "aborted") {
+      alert("音声入力エラー: " + e.error + "\nマイクのアクセス許可を確認してください。");
+    }
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    micBtn.classList.remove("recording");
+    micBtn.textContent = "🎤";
+  };
+
+  recognition.start();
 }
 
 function saveKey() {
@@ -238,9 +391,18 @@ function showScreen(id) {
   document.getElementById("inputBar").style.display = (id === "callScreen") ? "flex" : "none";
 }
 
-function addMsg(role, text, emotion) {
+function addMsg(role, text, emotion, gender) {
   const div = document.createElement("div");
   div.className = "msg " + role;
+
+  if (role === "cust") {
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    const gIcon = (gender && gender.includes("男")) ? "👨 男性" : "👩 女性";
+    meta.textContent = `${gIcon} ／ ${emotion || "お客様"}`;
+    div.appendChild(meta);
+  }
+
   const body = document.createElement("div");
   body.textContent = text;
   div.appendChild(body);
@@ -251,10 +413,9 @@ function addMsg(role, text, emotion) {
     btn.textContent = "🔊 もう一度聞く";
     btn.onclick = () => {
       voiceEnabled = true;
-      const tBtn = document.getElementById("voiceToggle");
-      tBtn.textContent = "🔊 音声ON";
-      tBtn.classList.remove("off");
-      speakText(text, emotion);
+      document.getElementById("voiceToggle").textContent = "🔊 音声";
+      document.getElementById("voiceToggle").classList.remove("off");
+      speakText(text, emotion, gender);
     };
     div.appendChild(btn);
   }
@@ -264,14 +425,18 @@ function addMsg(role, text, emotion) {
   log.scrollTop = log.scrollHeight;
 }
 
-function updateGauge(g, type) {
+function updateGauge(g, type, gender) {
   const val = Math.max(0, Math.min(5, Number(g) || 0));
   currentEmotion = type || "";
-  document.getElementById("gaugeText").textContent = `感情ゲージ：${val} / 5`;
-  document.getElementById("emotionType").textContent = `感情タイプ：${type || "不明"}`;
+  currentGender = gender || "女性";
+  const gLabel = currentGender.includes("男") ? "👨 男性" : "👩 女性";
+  document.getElementById("customerProfile").textContent = `話者：${gLabel}`;
+  document.getElementById("gaugeText").textContent = `ゲージ：${val} / 5`;
+  document.getElementById("emotionType").textContent = `感情：${type || "不明"}`;
   const fill = document.getElementById("gaugeFill");
   fill.style.width = (val * 20) + "%";
   fill.style.background = val >= 4 ? "#ef4444" : (val >= 2 ? "#f59e0b" : "#22c55e");
+  return val;
 }
 
 async function callGemini(userText) {
@@ -304,18 +469,21 @@ async function startGame(level) {
   if (!apiKey) return alert("先にGemini APIキーを入力して「保存」を押してください。");
   if (busy) return;
   unlockAudio();
+  playRingSound();
   busy = true;
   history = [];
+  prevGauge = 3;
   document.getElementById("chatLog").innerHTML = "";
   document.getElementById("statusBadge").textContent = `通話中（${level}）`;
   showScreen("callScreen");
   addMsg("sys", `📞 着信中... 難易度【${level}】で接続しています`);
   try {
     const res = await callGemini(`難易度「${level}」で新しいシナリオを開始し、お客様の最初の電話発言を出力してください。`);
+    playConnectSound();
     document.getElementById("ctiBox").textContent = "📋 " + (res.cti || "CTI情報なし");
-    updateGauge(res.gauge, res.emotionType);
-    addMsg("cust", res.customerMessage, res.emotionType);
-    speakText(res.customerMessage, res.emotionType);
+    prevGauge = updateGauge(res.gauge, res.emotionType, res.gender);
+    addMsg("cust", res.customerMessage, res.emotionType, res.gender);
+    speakText(res.customerMessage, res.emotionType, res.gender);
   } catch (e) {
     addMsg("sys", "エラーが発生しました。APIキーを確認してください。\n" + e.message);
   }
@@ -323,6 +491,7 @@ async function startGame(level) {
 }
 
 async function sendReply() {
+  if (isRecording && recognition) recognition.stop();
   const input = document.getElementById("replyInput");
   const text = input.value.trim();
   if (!text || busy) return;
@@ -333,17 +502,21 @@ async function sendReply() {
   document.getElementById("sendBtn").disabled = true;
   try {
     const res = await callGemini(`オペレーターの返答：「${text}」`);
-    updateGauge(res.gauge, res.emotionType);
+    const nextGauge = updateGauge(res.gauge, res.emotionType, res.gender || currentGender);
+    playGaugeSound(nextGauge, prevGauge);
+    prevGauge = nextGauge;
+
     if (res.customerMessage) {
-      addMsg("cust", res.customerMessage, res.emotionType);
-      speakText(res.customerMessage, res.emotionType);
+      addMsg("cust", res.customerMessage, res.emotionType, res.gender || currentGender);
+      speakText(res.customerMessage, res.emotionType, res.gender || currentGender);
     }
     if (res.status === "ended") {
       document.getElementById("statusBadge").textContent = "終話";
       setTimeout(() => {
+        playHangupSound();
         document.getElementById("reportText").textContent = res.report || "通話が終了しました。";
         showScreen("reportScreen");
-      }, 2500);
+      }, 2600);
     }
   } catch (e) {
     addMsg("sys", "通信エラー：" + e.message);
@@ -354,6 +527,7 @@ async function sendReply() {
 
 function backHome() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (isRecording && recognition) recognition.stop();
   document.getElementById("statusBadge").textContent = "待機中";
   showScreen("homeScreen");
 }
