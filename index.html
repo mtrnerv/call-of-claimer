@@ -18,9 +18,12 @@
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
   .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100dvh; background: #0b1120; border-left: 1px solid #1e293b; border-right: 1px solid #1e293b; }
-  header { padding: 14px 16px; background: var(--card); border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.04em; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #334155; color: var(--accent); }
+  header { padding: 12px 14px; background: var(--card); border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  header h1 { margin: 0; font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #334155; color: var(--accent); white-space: nowrap; }
+  .voice-btn { width: auto; padding: 4px 10px; font-size: 11px; border-radius: 999px; background: #0284c7; color: #fff; white-space: nowrap; }
+  .voice-btn.off { background: #475569; color: #cbd5e1; }
   .screen { flex: 1; overflow-y: auto; padding: 16px; display: none; flex-direction: column; gap: 14px; }
   .screen.active { display: flex; }
   .panel { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 14px; }
@@ -45,6 +48,7 @@
   .msg.cust { align-self: flex-start; background: #1e293b; border: 1px solid #334155; }
   .msg.op { align-self: flex-end; background: #0284c7; color: #fff; }
   .msg.sys { align-self: center; background: #1e1b4b; border: 1px solid #4338ca; font-size: 12px; max-width: 95%; }
+  .replay-btn { width: auto; margin-top: 6px; padding: 4px 10px; font-size: 11px; border-radius: 6px; background: #334155; color: #38bdf8; display: inline-block; }
   .input-bar { display: flex; gap: 8px; padding: 10px 12px; background: var(--card); border-top: 1px solid #334155; }
   .input-bar textarea { height: 46px; resize: none; }
   .input-bar button { width: 76px; padding: 0; }
@@ -56,7 +60,10 @@
 <div class="app">
   <header>
     <h1>📞 コールオブクレーマー</h1>
-    <span class="badge" id="statusBadge">待機中</span>
+    <div class="header-right">
+      <button class="voice-btn" id="voiceToggle" onclick="toggleVoice()">🔊 音声ON</button>
+      <span class="badge" id="statusBadge">待機中</span>
+    </div>
   </header>
 
   <!-- タイトル・設定画面 -->
@@ -64,7 +71,7 @@
     <div class="panel">
       <h2>『コールオブクレーマー』へようこそ！</h2>
       <p>日々様々な事情を抱えてお電話してくるお客様に対し、オペレーターとしての腕前（寄り添い力・問題解決力・メンタルタフネス）が試されます。</p>
-      <p class="note">※フィクションの応対シミュレーションゲームです。</p>
+      <p class="note">※フィクションの応対シミュレーションゲームです。マナーモードを解除するとお客様の音声が再生されます。</p>
     </div>
 
     <div class="panel">
@@ -152,13 +159,70 @@ const SYSTEM_PROMPT = `あなたは『コールオブクレーマー』のゲー
 let apiKey = localStorage.getItem("coc_api_key") || "";
 let history = [];
 let busy = false;
+let voiceEnabled = true;
+let currentEmotion = "";
 
 window.onload = () => {
   if (apiKey) {
     document.getElementById("apiKeyInput").value = apiKey;
     document.getElementById("keyStatus").textContent = "✅ APIキー保存済み";
   }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+  }
 };
+
+function unlockAudio() {
+  if (!("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance("");
+  u.volume = 0;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById("voiceToggle");
+  if (voiceEnabled) {
+    btn.textContent = "🔊 音声ON";
+    btn.classList.remove("off");
+    unlockAudio();
+  } else {
+    btn.textContent = "🔇 音声OFF";
+    btn.classList.add("off");
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+}
+
+function speakText(text, emotion) {
+  if (!voiceEnabled || !text || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/（.*?）|\(.*?\)/g, "").trim();
+  const uttr = new SpeechSynthesisUtterance(clean || text);
+  uttr.lang = "ja-JP";
+
+  const voices = window.speechSynthesis.getVoices();
+  const jaVoice = voices.find(v => v.lang.includes("ja") && (v.name.includes("Kyoko") || v.name.includes("O-Ren") || v.name.includes("Google"))) || voices.find(v => v.lang.includes("ja"));
+  if (jaVoice) uttr.voice = jaVoice;
+
+  if (emotion && emotion.includes("怒り")) {
+    uttr.rate = 1.22;
+    uttr.pitch = 1.15;
+  } else if (emotion && emotion.includes("パニック")) {
+    uttr.rate = 1.32;
+    uttr.pitch = 1.28;
+  } else if (emotion && emotion.includes("悲しみ")) {
+    uttr.rate = 0.88;
+    uttr.pitch = 0.85;
+  } else if (emotion && emotion.includes("不満")) {
+    uttr.rate = 1.08;
+    uttr.pitch = 0.95;
+  } else {
+    uttr.rate = 1.02;
+    uttr.pitch = 1.0;
+  }
+
+  window.speechSynthesis.speak(uttr);
+}
 
 function saveKey() {
   const val = document.getElementById("apiKeyInput").value.trim();
@@ -174,10 +238,27 @@ function showScreen(id) {
   document.getElementById("inputBar").style.display = (id === "callScreen") ? "flex" : "none";
 }
 
-function addMsg(role, text) {
+function addMsg(role, text, emotion) {
   const div = document.createElement("div");
   div.className = "msg " + role;
-  div.textContent = text;
+  const body = document.createElement("div");
+  body.textContent = text;
+  div.appendChild(body);
+
+  if (role === "cust") {
+    const btn = document.createElement("button");
+    btn.className = "replay-btn";
+    btn.textContent = "🔊 もう一度聞く";
+    btn.onclick = () => {
+      voiceEnabled = true;
+      const tBtn = document.getElementById("voiceToggle");
+      tBtn.textContent = "🔊 音声ON";
+      tBtn.classList.remove("off");
+      speakText(text, emotion);
+    };
+    div.appendChild(btn);
+  }
+
   const log = document.getElementById("chatLog");
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
@@ -185,6 +266,7 @@ function addMsg(role, text) {
 
 function updateGauge(g, type) {
   const val = Math.max(0, Math.min(5, Number(g) || 0));
+  currentEmotion = type || "";
   document.getElementById("gaugeText").textContent = `感情ゲージ：${val} / 5`;
   document.getElementById("emotionType").textContent = `感情タイプ：${type || "不明"}`;
   const fill = document.getElementById("gaugeFill");
@@ -221,6 +303,7 @@ async function callGemini(userText) {
 async function startGame(level) {
   if (!apiKey) return alert("先にGemini APIキーを入力して「保存」を押してください。");
   if (busy) return;
+  unlockAudio();
   busy = true;
   history = [];
   document.getElementById("chatLog").innerHTML = "";
@@ -231,7 +314,8 @@ async function startGame(level) {
     const res = await callGemini(`難易度「${level}」で新しいシナリオを開始し、お客様の最初の電話発言を出力してください。`);
     document.getElementById("ctiBox").textContent = "📋 " + (res.cti || "CTI情報なし");
     updateGauge(res.gauge, res.emotionType);
-    addMsg("cust", res.customerMessage);
+    addMsg("cust", res.customerMessage, res.emotionType);
+    speakText(res.customerMessage, res.emotionType);
   } catch (e) {
     addMsg("sys", "エラーが発生しました。APIキーを確認してください。\n" + e.message);
   }
@@ -242,6 +326,7 @@ async function sendReply() {
   const input = document.getElementById("replyInput");
   const text = input.value.trim();
   if (!text || busy) return;
+  unlockAudio();
   input.value = "";
   addMsg("op", text);
   busy = true;
@@ -249,13 +334,16 @@ async function sendReply() {
   try {
     const res = await callGemini(`オペレーターの返答：「${text}」`);
     updateGauge(res.gauge, res.emotionType);
-    if (res.customerMessage) addMsg("cust", res.customerMessage);
+    if (res.customerMessage) {
+      addMsg("cust", res.customerMessage, res.emotionType);
+      speakText(res.customerMessage, res.emotionType);
+    }
     if (res.status === "ended") {
       document.getElementById("statusBadge").textContent = "終話";
       setTimeout(() => {
         document.getElementById("reportText").textContent = res.report || "通話が終了しました。";
         showScreen("reportScreen");
-      }, 1200);
+      }, 2500);
     }
   } catch (e) {
     addMsg("sys", "通信エラー：" + e.message);
@@ -265,6 +353,7 @@ async function sendReply() {
 }
 
 function backHome() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   document.getElementById("statusBadge").textContent = "待機中";
   showScreen("homeScreen");
 }
