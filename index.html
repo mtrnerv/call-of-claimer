@@ -83,7 +83,7 @@
       <p class="note">Google AI Studio で取得した無料APIキーを入力してください（端末のブラウザ内にのみ保存されます）。</p>
       <div class="row" style="margin-top:8px;">
         <input type="password" id="apiKeyInput" placeholder="AIza... または APIキーを貼り付け">
-        <button class="btn-primary" style="width:90px;" onclick="saveKey()">保存</button>
+        <button class="btn-primary" style="width:90px;" id="saveKeyBtn" onclick="saveKey()">保存</button>
       </div>
       <p class="note" id="keyStatus" style="margin-top:6px;">未設定</p>
     </div>
@@ -161,7 +161,13 @@ const SYSTEM_PROMPT = `あなたは『コールオブクレーマー』のゲー
   "report": "statusがendedの場合のみ、以下の形式で記述：\\n📊 【『コールオブクレーマー』通話終了レポート】\\n* 総合評価ランク：（S / A / B / C / ざんねん）\\n* 結末：（感謝ハッピーエンド / 合法切電クリア / バッドエンド 等）\\n* AIからのフィードバック：\\n  - 良かった点：\\n  - 改善点：\\n  - 踏んだ地雷：\\n  - 対応の癖："
 }`;
 
-let apiKey = localStorage.getItem("coc_api_key") || "";
+let apiKey = "";
+try {
+  apiKey = localStorage.getItem("coc_api_key") || "";
+} catch (e) {
+  apiKey = "";
+}
+
 let history = [];
 let busy = false;
 let voiceEnabled = true;
@@ -173,15 +179,21 @@ let audioCtx = null;
 let recognition = null;
 let isRecording = false;
 
-window.onload = () => {
-  if (apiKey) {
-    document.getElementById("apiKeyInput").value = apiKey;
-    document.getElementById("keyStatus").textContent = "✅ APIキー保存済み";
+function initApiKeyUi() {
+  const input = document.getElementById("apiKeyInput");
+  const status = document.getElementById("keyStatus");
+  if (apiKey && input && status) {
+    input.value = apiKey;
+    status.textContent = "✅ APIキー保存済み";
   }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initApiKeyUi();
   if ("speechSynthesis" in window) {
     window.speechSynthesis.getVoices();
   }
-};
+});
 
 function getAudioCtx() {
   if (!audioCtx) {
@@ -277,8 +289,7 @@ function pickVoiceByGender(gender) {
 
   const isMale = gender && (gender.includes("男") || gender.toLowerCase().includes("male"));
   const maleKeywords = ["male", "man", "ichiro", "kenji", "naoki", "otoya", "keita", "takumi", "daichi", "男性"];
-  const femaleKeywords = ["female", "woman", "kyoko", "o-ren", "haruka", "ayumi", "say
-aka", "nanami", "aoi", "女性"];
+  const femaleKeywords = ["female", "woman", "kyoko", "o-ren", "haruka", "ayumi", "sayaka", "nanami", "aoi", "女性"];
 
   if (isMale) {
     const found = voices.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k)));
@@ -378,11 +389,20 @@ function toggleSpeechInput() {
 }
 
 function saveKey() {
-  const val = document.getElementById("apiKeyInput").value.trim();
-  if (!val) return alert("APIキーを入力してください。");
+  const input = document.getElementById("apiKeyInput");
+  const status = document.getElementById("keyStatus");
+  const val = (input ? input.value : "").trim();
+  if (!val) {
+    if (status) status.textContent = "⚠️ APIキーを入力してから「保存」を押してください。";
+    return;
+  }
   apiKey = val;
-  localStorage.setItem("coc_api_key", apiKey);
-  document.getElementById("keyStatus").textContent = "✅ APIキーを保存しました";
+  try {
+    localStorage.setItem("coc_api_key", apiKey);
+    if (status) status.textContent = "✅ APIキーを保存しました";
+  } catch (e) {
+    if (status) status.textContent = "✅ APIキーを反映しました（プライベートブラウズ中は画面を閉じるまで有効）";
+  }
 }
 
 function showScreen(id) {
