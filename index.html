@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>コールオブクレーマー</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+  .app { width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100dvh; background: #0b1120; border-left: 1px solid #1e293b; border-right: 1px solid #1e293b; }
+  header { padding: 14px 16px; background: var(--card); border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 16px; letter-spacing: 0.04em; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #334155; color: var(--accent); }
+  .screen { flex: 1; overflow-y: auto; padding: 16px; display: none; flex-direction: column; gap: 14px; }
+  .screen.active { display: flex; }
+  .panel { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 14px; }
+  .panel h2 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+  p { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+  input, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 14px; }
+  button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-sub { background: #334155; color: var(--text); }
+  .btn-easy { background: #16a34a; color: #fff; }
+  .btn-mid { background: #d97706; color: #fff; }
+  .btn-hard { background: #dc2626; color: #fff; }
+  .row { display: flex; gap: 8px; }
+  .cti-box { background: #172554; border: 1px solid #1d4ed8; border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+  .gauge-wrap { background: var(--card); padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; }
+  .gauge-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+  .gauge-bar { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+  .gauge-fill { height: 100%; width: 60%; background: var(--warn); transition: width 0.3s, background 0.3s; }
+  .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+  .msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+  .msg.cust { align-self: flex-start; background: #1e293b; border: 1px solid #334155; }
+  .msg.op { align-self: flex-end; background: #0284c7; color: #fff; }
+  .msg.sys { align-self: center; background: #1e1b4b; border: 1px solid #4338ca; font-size: 12px; max-width: 95%; }
+  .input-bar { display: flex; gap: 8px; padding: 10px 12px; background: var(--card); border-top: 1px solid #334155; }
+  .input-bar textarea { height: 46px; resize: none; }
+  .input-bar button { width: 76px; padding: 0; }
+  .report-box { white-space: pre-wrap; font-size: 13px; line-height: 1.65; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
+  .note { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>📞 コールオブクレーマー</h1>
+    <span class="badge" id="statusBadge">待機中</span>
+  </header>
+
+  <!-- タイトル・設定画面 -->
+  <div class="screen active" id="homeScreen">
+    <div class="panel">
+      <h2>『コールオブクレーマー』へようこそ！</h2>
+      <p>日々様々な事情を抱えてお電話してくるお客様に対し、オペレーターとしての腕前（寄り添い力・問題解決力・メンタルタフネス）が試されます。</p>
+      <p class="note">※フィクションの応対シミュレーションゲームです。</p>
+    </div>
+
+    <div class="panel">
+      <h2>1. Gemini APIキー設定</h2>
+      <p class="note">Google AI Studio で取得した無料APIキーを入力してください（端末のブラウザ内にのみ保存されます）。</p>
+      <div class="row" style="margin-top:8px;">
+        <input type="password" id="apiKeyInput" placeholder="AIza... または APIキーを貼り付け">
+        <button class="btn-primary" style="width:90px;" onclick="saveKey()">保存</button>
+      </div>
+      <p class="note" id="keyStatus" style="margin-top:6px;">未設定</p>
+    </div>
+
+    <div class="panel">
+      <h2>2. 難易度を選んで業務開始</h2>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+        <button class="btn-easy" onclick="startGame('初級')">初級（CTIあり・おだやか）</button>
+        <button class="btn-mid" onclick="startGame('中級')">中級（通常クレーム）</button>
+        <button class="btn-hard" onclick="startGame('上級')">上級（激怒・逆ギレ・パニック）</button>
+      </div>
+    </div>
+
+    <button class="btn-sub" onclick="shareUrl()">🔗 このゲームのURLを共有する</button>
+  </div>
+
+  <!-- 通話画面 -->
+  <div class="screen" id="callScreen">
+    <div class="cti-box" id="ctiBox">CTI情報：取得中...</div>
+    <div class="gauge-wrap">
+      <div class="gauge-head">
+        <span id="emotionType">感情タイプ：判定中</span>
+        <strong id="gaugeText">感情ゲージ：3 / 5</strong>
+      </div>
+      <div class="gauge-bar"><div class="gauge-fill" id="gaugeFill"></div></div>
+    </div>
+    <div class="chat" id="chatLog"></div>
+  </div>
+
+  <div class="input-bar" id="inputBar" style="display:none;">
+    <textarea id="replyInput" placeholder="オペレーターとして返答を入力..."></textarea>
+    <button class="btn-primary" id="sendBtn" onclick="sendReply()">送信</button>
+  </div>
+
+  <!-- レポート画面 -->
+  <div class="screen" id="reportScreen">
+    <div class="panel">
+      <h2>📊 通話終了レポート</h2>
+      <div class="report-box" id="reportText"></div>
+    </div>
+    <button class="btn-primary" onclick="backHome()">もう一度挑戦する（難易度選択へ）</button>
+    <button class="btn-sub" onclick="shareUrl()">🔗 URLを共有する</button>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `あなたは『コールオブクレーマー』のゲームマスター兼お客様役です。
+プレイヤーはコールセンターのオペレーターです。以下のルールを厳守してください。
+
+【難易度ルール】
+・初級：CTIあり（顧客情報表示あり）。温厚なお客様中心。初期感情ゲージ2〜3。
+・中級：通常クレーム。怒り、不満、困惑あり。初期感情ゲージ3〜4。
+・上級：激怒、逆ギレ、パニック状態。最高難易度。初期感情ゲージ4〜5。
+
+【シナリオ生成】
+開始時、毎回新しいシナリオを作成し決定する：
+・お客様名前、年齢、性別、職業、性格、話し方、問い合わせ内容、感情タイプ（怒り型/不満型/困惑型/パニック型/悲しみ型）
+
+【進行ルール】
+・必ず一問一答。オペレーターの回答例や正解、次の行動の誘導は絶対に書かない。
+・感情ゲージは0〜5の整数。良い対応(-1〜-2)、普通(0)、悪い対応(+1)、危険対応(+2)。
+・終了条件：
+  - 感情ゲージ0〜1：感謝ハッピーエンド
+  - 感情ゲージ5：バッドエンド
+  - 暴言や会話不能に対する適切な手順での警告・終話宣言：合法切電クリア
+
+【出力フォーマット（必ずJSONのみ出力）】
+{
+  "cti": "初級の場合は顧客名・年齢・契約状況などのCTI情報。中級・上級は「CTI情報なし（非通知・未登録）」",
+  "emotionType": "怒り型 / 不満型 / 困惑型 / パニック型 / 悲しみ型 のいずれか",
+  "gauge": 3,
+  "customerMessage": "お客様のセリフ（なりきって自然に話す）",
+  "status": "ongoing または ended",
+  "report": "statusがendedの場合のみ、以下の形式で記述：\\n📊 【『コールオブクレーマー』通話終了レポート】\\n* 総合評価ランク：（S / A / B / C / ざんねん）\\n* 結末：（感謝ハッピーエンド / 合法切電クリア / バッドエンド 等）\\n* AIからのフィードバック：\\n  - 良かった点：\\n  - 改善点：\\n  - 踏んだ地雷：\\n  - 対応の癖："
+}`;
+
+let apiKey = localStorage.getItem("coc_api_key") || "";
+let history = [];
+let busy = false;
+
+window.onload = () => {
+  if (apiKey) {
+    document.getElementById("apiKeyInput").value = apiKey;
+    document.getElementById("keyStatus").textContent = "✅ APIキー保存済み";
+  }
+};
+
+function saveKey() {
+  const val = document.getElementById("apiKeyInput").value.trim();
+  if (!val) return alert("APIキーを入力してください。");
+  apiKey = val;
+  localStorage.setItem("coc_api_key", apiKey);
+  document.getElementById("keyStatus").textContent = "✅ APIキーを保存しました";
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById("inputBar").style.display = (id === "callScreen") ? "flex" : "none";
+}
+
+function addMsg(role, text) {
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.textContent = text;
+  const log = document.getElementById("chatLog");
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function updateGauge(g, type) {
+  const val = Math.max(0, Math.min(5, Number(g) || 0));
+  document.getElementById("gaugeText").textContent = `感情ゲージ：${val} / 5`;
+  document.getElementById("emotionType").textContent = `感情タイプ：${type || "不明"}`;
+  const fill = document.getElementById("gaugeFill");
+  fill.style.width = (val * 20) + "%";
+  fill.style.background = val >= 4 ? "#ef4444" : (val >= 2 ? "#f59e0b" : "#22c55e");
+}
+
+async function callGemini(userText) {
+  if (!apiKey) {
+    alert("先にタイトル画面でGemini APIキーを保存してください。");
+    return null;
+  }
+  history.push({ role: "user", parts: [{ text: userText }] });
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: history,
+      generationConfig: { responseMimeType: "application/json" }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error("APIエラー: " + res.status + " " + err);
+  }
+  const data = await res.json();
+  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+  history.push({ role: "model", parts: [{ text: raw }] });
+  return JSON.parse(raw);
+}
+
+async function startGame(level) {
+  if (!apiKey) return alert("先にGemini APIキーを入力して「保存」を押してください。");
+  if (busy) return;
+  busy = true;
+  history = [];
+  document.getElementById("chatLog").innerHTML = "";
+  document.getElementById("statusBadge").textContent = `通話中（${level}）`;
+  showScreen("callScreen");
+  addMsg("sys", `📞 着信中... 難易度【${level}】で接続しています`);
+  try {
+    const res = await callGemini(`難易度「${level}」で新しいシナリオを開始し、お客様の最初の電話発言を出力してください。`);
+    document.getElementById("ctiBox").textContent = "📋 " + (res.cti || "CTI情報なし");
+    updateGauge(res.gauge, res.emotionType);
+    addMsg("cust", res.customerMessage);
+  } catch (e) {
+    addMsg("sys", "エラーが発生しました。APIキーを確認してください。\n" + e.message);
+  }
+  busy = false;
+}
+
+async function sendReply() {
+  const input = document.getElementById("replyInput");
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = "";
+  addMsg("op", text);
+  busy = true;
+  document.getElementById("sendBtn").disabled = true;
+  try {
+    const res = await callGemini(`オペレーターの返答：「${text}」`);
+    updateGauge(res.gauge, res.emotionType);
+    if (res.customerMessage) addMsg("cust", res.customerMessage);
+    if (res.status === "ended") {
+      document.getElementById("statusBadge").textContent = "終話";
+      setTimeout(() => {
+        document.getElementById("reportText").textContent = res.report || "通話が終了しました。";
+        showScreen("reportScreen");
+      }, 1200);
+    }
+  } catch (e) {
+    addMsg("sys", "通信エラー：" + e.message);
+  }
+  busy = false;
+  document.getElementById("sendBtn").disabled = false;
+}
+
+function backHome() {
+  document.getElementById("statusBadge").textContent = "待機中";
+  showScreen("homeScreen");
+}
+
+function shareUrl() {
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "コールオブクレーマー", text: "コールセンター応対ゲーム『コールオブクレーマー』", url });
+  } else {
+    navigator.clipboard.writeText(url);
+    alert("URLをコピーしました！\n" + url);
+  }
+}
+</script>
+</body>
+</html>
